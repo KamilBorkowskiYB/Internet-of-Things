@@ -15,11 +15,15 @@ def spin_wheel():
         color = "red" if number in (
             1,3,5,7,9,12,14,16,18,19,21,23,25,27,30,32,34,36
         ) else "black"
+    return {"number": number, "color": color}
 
-    return {
-        "number": number,
-        "color": color
-    }
+def calculate_win(result, bet_type, bet_value, bet_amount):
+    if bet_type == "number" and result["number"] == bet_value:
+        return bet_amount * 35
+    elif bet_type == "color" and result["color"] == bet_value:
+        return bet_amount * 2 
+    else:
+        return 0
 
 def publish_result(client, result):
     client.publish("roulette/result", json.dumps(result), qos=2)
@@ -32,7 +36,25 @@ def on_connect(client, userdata, flags, rc):
 
 def on_message(client, userdata, msg):
     print("[WORKER] Spin request received")
+    try:
+        payload = json.loads(msg.payload.decode())
+        bet_amount = payload.get("bet_amount", 0)
+        bet_type = payload.get("bet_type") 
+        bet_value = payload.get("bet_value")
+        print(f"[WORKER] Player bet: {bet_amount} on {bet_type}={bet_value}")
+    except Exception as e:
+        print("[WORKER] Invalid payload", e)
+        bet_amount = 0
+        bet_type = None
+        bet_value = None
+
     result = spin_wheel()
+    win_amount = calculate_win(result, bet_type, bet_value, bet_amount)
+    result["bet_amount"] = bet_amount
+    result["bet_type"] = bet_type
+    result["bet_value"] = bet_value
+    result["win_amount"] = win_amount
+
     publish_result(client, result)
 
 def main():

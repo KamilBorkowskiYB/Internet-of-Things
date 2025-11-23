@@ -3,7 +3,7 @@ version: "3.8"
 services:
   mqtt-broker:
     image: eclipse-mosquitto:2.0
-    container_name: tir_mqtt-broker
+    container_name: iot_mqtt-broker
     restart: unless-stopped
     ports:
       - "1883:1883"
@@ -15,7 +15,7 @@ services:
 
   fastapi:
     build: ./fastapi
-    container_name: tir_fastapi
+    container_name: iot_fastapi
     restart: unless-stopped
     ports:
       - "8000:8000"
@@ -24,7 +24,7 @@ services:
 
   worker:
     build: ./worker
-    container_name: tir_worker
+    container_name: iot_worker
     restart: unless-stopped
     depends_on:
       - mqtt-broker
@@ -38,7 +38,7 @@ services:
 
   client:
     build: ./client
-    container_name: tir_mqtt-client
+    container_name: iot_mqtt-client
     restart: unless-stopped
     depends_on:
       - mqtt-broker
@@ -49,7 +49,7 @@ services:
 
   ui:
     build: ./tir_ui
-    container_name: tir_ui
+    container_name: iot_ui
     restart: unless-stopped
     ports:
       - "8080:80"
